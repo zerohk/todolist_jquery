@@ -40,6 +40,9 @@ $(function () {
     $("#donelist").html("");
     // 从本地存储读取数据，并添加到待办事项或已完成事项
     // 为空则返回
+    // 确保每次渲染都是最新的本地存储
+    localTodoList = JSON.parse(localStorage.getItem("todolist") || "[]");
+    countItems();
     if (localTodoList.length === 0) return;
     // 将本地数据根据done的值依次写入待办或已完成
 
@@ -56,7 +59,6 @@ $(function () {
         $("#todolist").append(li);
       }
     });
-    countItems();
   }
 
   // 监听 待办事项复选框选中事件
@@ -96,7 +98,6 @@ $(function () {
   $("#donelist").on("click", "a", function () {
     // 获取id
     const id = $(this).attr("id");
-
     localTodoList = localTodoList.filter((ele, index) => index != id);
     // 清空缓存
     localStorage.removeItem("todolist");
@@ -107,7 +108,14 @@ $(function () {
   function countItems() {
     let todoCount = 0;
     let doneCount = 0;
-    for (const itemObj of localTodoList) {
+    // 读取localTodoList的话，索引会存在问题，导致计数出现问题：全部删除后会出现计数为1的情况。
+    // 所以改用本地存储的数据
+    // for (const itemObj of localTodoList) {
+    //   if (itemObj.done) doneCount++;
+    //   else todoCount++;
+    // }
+    const newLocalTodoList = JSON.parse(localStorage.getItem("todolist"));
+    for (const itemObj of newLocalTodoList) {
       if (itemObj.done) doneCount++;
       else todoCount++;
     }
